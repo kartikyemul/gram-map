@@ -5,6 +5,7 @@ import ErrorBoundary from "./components/ErrorBoundary";
 import DashboardPage from "./pages/DashboardPage";
 import VillagesPage from "./pages/VillagesPage";
 import PlotsPage from "./pages/PlotsPage";
+import ProfilePage from "./pages/ProfilePage";
 import PlaceholderPage from "./pages/PlaceholderPage";
 import { getData, postData } from "./api";
 import { villages as sampleVillages, plots as samplePlots } from "./data/sampleData";
@@ -40,6 +41,9 @@ function App() {
     }
     if (route === "plots") {
       return <PlotsPage villages={villages} plots={plots} onAddPlot={addPlot} />;
+    }
+    if (route === "profile") {
+      return <ProfilePage villages={villages} plots={plots} />;
     }
     return <PlaceholderPage title={getTitle(route)} />;
   }
