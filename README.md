@@ -1,6 +1,6 @@
 # GramMap
 
-A GIS-inspired web dashboard for rural land governance. Stage 3 adds plot search and filters, and a form to register new plots through the Go API.
+A GIS-inspired web dashboard for rural land governance. Stage 4 makes the sidebar work: separate pages for the dashboard, villages, land plots and the Gram Sevak profile.
 
 ## Tech stack
 
@@ -46,6 +46,18 @@ If the backend is not running, the dashboard falls back to built-in sample data 
 
 Plots are stored in memory, so they reset when the backend restarts. A database comes in a later stage.
 
+## Pages
+
+| Page | What it does |
+| --- | --- |
+| Dashboard | Summary cards, map overview, latest plots, recent activity |
+| Villages | Map plus village list. Pick a village to see its details and plots |
+| Land Plots | Plot counts by status, search and filters, add-plot form |
+| My Profile | Gram Sevak details and a summary of the assigned villages. Open it from the header |
+| Requests, Reports | Placeholders for a later stage |
+
+Navigation uses the URL hash (for example `#/villages`), so the browser back button and refresh work. An unknown address opens the dashboard.
+
 ## API
 
 | Endpoint | Description |
@@ -61,12 +73,15 @@ Plots are stored in memory, so they reset when the backend restarts. A database 
 GramMap/
 ├── frontend/
 │   └── src/
-│       ├── components/   Sidebar, Header, SummaryCard, RecentActivity,
-│       │                 VillageOverview, MapView, VillageList,
+│       ├── pages/        DashboardPage, VillagesPage, PlotsPage,
+│       │                 ProfilePage, PlaceholderPage
+│       ├── components/   Sidebar, Header, ErrorBoundary, SummaryCard,
+│       │                 RecentActivity, VillageOverview, MapView, VillageList,
 │       │                 PlotFilters, PlotTable, AddPlotForm
-│       ├── data/         sampleData.js (fallback data)
-│       ├── styles/       base, layout, dashboard, overview, map,
-│       │                 status, filters, addplot
+│       ├── data/         sampleData.js (fallback data), profile.js
+│       ├── styles/       base, layout, dashboard, overview, map, status,
+│       │                 filters, addplot, pages, villages, profile
+│       ├── navigation.js hash-based page routing
 │       ├── api.js        fetch helpers for the backend
 │       ├── App.jsx
 │       └── main.jsx
