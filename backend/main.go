@@ -62,6 +62,7 @@ func main() {
 	mux.HandleFunc("/api/health", getOnly(healthHandler))
 	mux.HandleFunc("/api/villages", getOnly(villagesHandler))
 	mux.HandleFunc("/api/plots", plotsHandler)
+	mux.HandleFunc("/api/requests", requestsHandler)
 
 	addr := ":8080"
 	log.Println("GramMap backend running on http://localhost" + addr + "/api/health")
