@@ -26,3 +26,11 @@ export const plots = [
   { id: "230", village: "Nimgaon", area: "0.9 acres", owner: "Lata Pawar", status: "Disputed" },
   { id: "56/C", village: "Pimpalgaon", area: "4.2 acres", owner: "Vijay Kale", status: "Verified" },
 ];
+
+export const requests = [
+  { id: 1, plotId: "112/A", village: "Wadgaon", type: "Ownership transfer", applicant: "Ramesh Jadhav", status: "Pending", date: "2026-12-10" },
+  { id: 2, plotId: "87", village: "Kasegaon", type: "Boundary survey", applicant: "Sunita Shinde", status: "Approved", date: "2026-12-08" },
+  { id: 3, plotId: "230", village: "Nimgaon", type: "Land use change", applicant: "Lata Pawar", status: "Pending", date: "2026-12-12" },
+  { id: 4, plotId: "45/B", village: "Wadgaon", type: "Mutation entry", applicant: "Dattatray More", status: "Pending", date: "2026-12-14" },
+  { id: 5, plotId: "56/C", village: "Pimpalgaon", type: "Land use change", applicant: "Vijay Kale", status: "Rejected", date: "2026-12-05" },
+];

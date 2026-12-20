@@ -9,8 +9,16 @@ export async function getData(path) {
 }
 
 export async function postData(path, body) {
+  return sendJson("POST", path, body);
+}
+
+export async function patchData(path, body) {
+  return sendJson("PATCH", path, body);
+}
+
+async function sendJson(method, path, body) {
   const response = await fetch(API_URL + path, {
-    method: "POST",
+    method,
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
