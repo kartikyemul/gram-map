@@ -5,23 +5,30 @@ import ErrorBoundary from "./components/ErrorBoundary";
 import DashboardPage from "./pages/DashboardPage";
 import VillagesPage from "./pages/VillagesPage";
 import PlotsPage from "./pages/PlotsPage";
+import RequestsPage from "./pages/RequestsPage";
 import ProfilePage from "./pages/ProfilePage";
 import PlaceholderPage from "./pages/PlaceholderPage";
-import { getData, postData } from "./api";
-import { villages as sampleVillages, plots as samplePlots } from "./data/sampleData";
+import { getData, postData, patchData } from "./api";
+import {
+  villages as sampleVillages,
+  plots as samplePlots,
+  requests as sampleRequests,
+} from "./data/sampleData";
 import { useRoute, getTitle } from "./navigation";
 
 function App() {
   const route = useRoute();
   const [villages, setVillages] = useState(sampleVillages);
   const [plots, setPlots] = useState(samplePlots);
+  const [requests, setRequests] = useState(sampleRequests);
   const [online, setOnline] = useState(false);
 
   useEffect(() => {
-    Promise.all([getData("/villages"), getData("/plots")])
-      .then(([villageData, plotData]) => {
+    Promise.all([getData("/villages"), getData("/plots"), getData("/requests")])
+      .then(([villageData, plotData, requestData]) => {
         setVillages(villageData);
         setPlots(plotData);
+        setRequests(requestData);
         setOnline(true);
       })
       .catch(() => setOnline(false));
@@ -30,6 +37,16 @@ function App() {
   async function addPlot(newPlot) {
     const created = await postData("/plots", newPlot);
     setPlots((current) => [created, ...current]);
+  }
+
+  async function addRequest(newRequest) {
+    const created = await postData("/requests", newRequest);
+    setRequests((current) => [created, ...current]);
+  }
+
+  async function decideRequest(id, status) {
+    const updated = await patchData("/requests/" + id, { status });
+    setRequests((current) => current.map((item) => (item.id === id ? updated : item)));
   }
 
   function renderPage() {
@@ -41,6 +58,16 @@ function App() {
     }
     if (route === "plots") {
       return <PlotsPage villages={villages} plots={plots} onAddPlot={addPlot} />;
+    }
+    if (route === "requests") {
+      return (
+        <RequestsPage
+          requests={requests}
+          plots={plots}
+          onAdd={addRequest}
+          onDecide={decideRequest}
+        />
+      );
     }
     if (route === "profile") {
       return <ProfilePage villages={villages} plots={plots} />;
