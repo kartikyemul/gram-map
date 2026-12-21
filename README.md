@@ -1,6 +1,6 @@
 # GramMap
 
-A GIS-inspired web dashboard for rural land governance. Stage 4 makes the sidebar work: separate pages for the dashboard, villages, land plots and the Gram Sevak profile.
+A GIS-inspired web dashboard for rural land governance. Stage 5 adds a working request workflow (submit, approve, reject) and a reports page with charts and CSV export.
 
 ## Tech stack
 
@@ -42,21 +42,22 @@ npm run dev
 
 Open http://localhost:5173
 
-If the backend is not running, the dashboard falls back to built-in sample data and shows a "Sample data" badge. With the backend running, the badge reads "API connected" and new plots can be added.
+If the backend is not running, the dashboard falls back to built-in sample data and shows a "Sample data" badge. Adding plots and deciding requests needs the backend.
 
-Plots are stored in memory, so they reset when the backend restarts. A database comes in a later stage.
+Data is stored in memory, so it resets when the backend restarts. A database comes in a later stage.
 
 ## Pages
 
 | Page | What it does |
 | --- | --- |
-| Dashboard | Summary cards, map overview, latest plots, recent activity |
+| Dashboard | Summary cards (pending requests are live), map overview, latest plots, recent activity |
 | Villages | Map plus village list. Pick a village to see its details and plots |
 | Land Plots | Plot counts by status, search and filters, add-plot form |
+| Requests | Filter by status, approve or reject pending requests, submit a new request. The sidebar shows the pending count |
+| Reports | Bar charts for plots and requests, CSV export for plots and requests |
 | My Profile | Gram Sevak details and a summary of the assigned villages. Open it from the header |
-| Requests, Reports | Placeholders for a later stage |
 
-Navigation uses the URL hash (for example `#/villages`), so the browser back button and refresh work. An unknown address opens the dashboard.
+Navigation uses the URL hash (for example `#/requests`), so the browser back button and refresh work. An unknown address opens the dashboard.
 
 ## API
 
@@ -66,6 +67,9 @@ Navigation uses the URL hash (for example `#/villages`), so the browser back but
 | GET /api/villages | Village list with coordinates |
 | GET /api/plots | Land plot list, newest first |
 | POST /api/plots | Add a plot. JSON body: village, area, owner. New plots start as Pending |
+| GET /api/requests | Request list, newest first |
+| POST /api/requests | Submit a request. JSON body: plotId, type, applicant. Starts as Pending |
+| PATCH /api/requests/{id} | Decide a request. JSON body: status (Approved or Rejected). A decided request returns 409 |
 
 ## Project structure
 
@@ -73,23 +77,26 @@ Navigation uses the URL hash (for example `#/villages`), so the browser back but
 GramMap/
 ├── frontend/
 │   └── src/
-│       ├── pages/        DashboardPage, VillagesPage, PlotsPage,
-│       │                 ProfilePage, PlaceholderPage
+│       ├── pages/        Dashboard, Villages, Plots, Requests, Reports,
+│       │                 Profile, Placeholder
 │       ├── components/   Sidebar, Header, ErrorBoundary, SummaryCard,
 │       │                 RecentActivity, VillageOverview, MapView, VillageList,
-│       │                 PlotFilters, PlotTable, AddPlotForm
+│       │                 PlotFilters, PlotTable, AddPlotForm,
+│       │                 RequestTable, RequestForm, BarList
 │       ├── data/         sampleData.js (fallback data), profile.js
-│       ├── styles/       base, layout, dashboard, overview, map, status,
-│       │                 filters, addplot, pages, villages, profile
+│       ├── utils/        csv.js (CSV building and download)
+│       ├── styles/       one CSS file per area
 │       ├── navigation.js hash-based page routing
-│       ├── api.js        fetch helpers for the backend
+│       ├── api.js        GET, POST and PATCH helpers
 │       ├── App.jsx
 │       └── main.jsx
 ├── backend/
-│   ├── main.go           server, CORS, routes
-│   ├── villages.go       village and plot data
-│   ├── plots.go          GET and POST /api/plots
-│   ├── plots_test.go     handler tests
+│   ├── main.go              server, CORS, routes
+│   ├── villages.go          village and plot data
+│   ├── plots.go             GET and POST /api/plots
+│   ├── requests.go          GET and POST /api/requests
+│   ├── request_decision.go  PATCH /api/requests/{id}
+│   ├── plots_test.go, requests_test.go
 │   └── go.mod
 └── README.md
 ```
