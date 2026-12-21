@@ -49,9 +49,11 @@ function App() {
     setRequests((current) => current.map((item) => (item.id === id ? updated : item)));
   }
 
+  const pendingCount = requests.filter((item) => item.status === "Pending").length;
+
   function renderPage() {
     if (route === "dashboard") {
-      return <DashboardPage villages={villages} plots={plots} />;
+      return <DashboardPage villages={villages} plots={plots} requests={requests} />;
     }
     if (route === "villages") {
       return <VillagesPage villages={villages} plots={plots} />;
@@ -77,7 +79,7 @@ function App() {
 
   return (
     <div className="app">
-      <Sidebar route={route} />
+      <Sidebar route={route} pendingCount={pendingCount} />
       <div className="main">
         <Header title={getTitle(route)} online={online} />
         <div className="content">

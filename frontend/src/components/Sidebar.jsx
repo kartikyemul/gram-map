@@ -1,6 +1,6 @@
 import { navItems } from "../navigation";
 
-function Sidebar({ route }) {
+function Sidebar({ route, pendingCount }) {
   return (
     <aside className="sidebar">
       <div className="brand">
@@ -15,6 +15,9 @@ function Sidebar({ route }) {
             className={item.route === route ? "nav-link active" : "nav-link"}
           >
             {item.label}
+            {item.route === "requests" && pendingCount > 0 && (
+              <span className="nav-count">{pendingCount}</span>
+            )}
           </a>
         ))}
       </nav>
