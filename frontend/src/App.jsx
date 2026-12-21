@@ -6,6 +6,7 @@ import DashboardPage from "./pages/DashboardPage";
 import VillagesPage from "./pages/VillagesPage";
 import PlotsPage from "./pages/PlotsPage";
 import RequestsPage from "./pages/RequestsPage";
+import ReportsPage from "./pages/ReportsPage";
 import ProfilePage from "./pages/ProfilePage";
 import PlaceholderPage from "./pages/PlaceholderPage";
 import { getData, postData, patchData } from "./api";
@@ -70,6 +71,9 @@ function App() {
           onDecide={decideRequest}
         />
       );
+    }
+    if (route === "reports") {
+      return <ReportsPage villages={villages} plots={plots} requests={requests} />;
     }
     if (route === "profile") {
       return <ProfilePage villages={villages} plots={plots} />;
