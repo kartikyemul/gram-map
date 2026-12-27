@@ -58,6 +58,8 @@ func villagesHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func main() {
+	loadData()
+
 	mux := http.NewServeMux()
 	mux.HandleFunc("/api/health", getOnly(healthHandler))
 	mux.HandleFunc("/api/villages", getOnly(villagesHandler))

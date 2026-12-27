@@ -5,13 +5,9 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
-	"sync"
 )
 
-var (
-	plotsLock  sync.Mutex
-	nextPlotID = 300
-)
+var nextPlotID = 300
 
 type NewPlot struct {
 	Village string `json:"village"`
@@ -31,8 +27,8 @@ func villageExists(name string) bool {
 func plotsHandler(w http.ResponseWriter, r *http.Request) {
 	switch r.Method {
 	case http.MethodGet:
-		plotsLock.Lock()
-		defer plotsLock.Unlock()
+		dataLock.Lock()
+		defer dataLock.Unlock()
 		writeJSON(w, plots)
 	case http.MethodPost:
 		createPlot(w, r)
@@ -57,8 +53,8 @@ func createPlot(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	plotsLock.Lock()
-	defer plotsLock.Unlock()
+	dataLock.Lock()
+	defer dataLock.Unlock()
 
 	plot := Plot{
 		ID:      strconv.Itoa(nextPlotID),
@@ -69,6 +65,7 @@ func createPlot(w http.ResponseWriter, r *http.Request) {
 	}
 	nextPlotID++
 	plots = append([]Plot{plot}, plots...)
+	persist()
 
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusCreated)

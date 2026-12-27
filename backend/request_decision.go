@@ -34,8 +34,8 @@ func requestDecisionHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	requestsLock.Lock()
-	defer requestsLock.Unlock()
+	dataLock.Lock()
+	defer dataLock.Unlock()
 
 	for i := range requests {
 		if requests[i].ID == id {
@@ -44,6 +44,7 @@ func requestDecisionHandler(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 			requests[i].Status = input.Status
+			persist()
 			writeJSON(w, requests[i])
 			return
 		}

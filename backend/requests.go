@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"net/http"
 	"strings"
-	"sync"
 	"time"
 )
 
@@ -26,10 +25,7 @@ type NewRequest struct {
 
 var requestTypes = []string{"Ownership transfer", "Boundary survey", "Land use change", "Mutation entry"}
 
-var (
-	requestsLock  sync.Mutex
-	nextRequestID = 6
-)
+var nextRequestID = 6
 
 var requests = []Request{
 	{ID: 1, PlotID: "112/A", Village: "Wadgaon", Type: "Ownership transfer", Applicant: "Ramesh Jadhav", Status: "Pending", Date: "2026-12-10"},
@@ -40,8 +36,8 @@ var requests = []Request{
 }
 
 func findPlot(id string) (Plot, bool) {
-	plotsLock.Lock()
-	defer plotsLock.Unlock()
+	dataLock.Lock()
+	defer dataLock.Unlock()
 	for _, plot := range plots {
 		if plot.ID == id {
 			return plot, true
@@ -62,8 +58,8 @@ func validRequestType(name string) bool {
 func requestsHandler(w http.ResponseWriter, r *http.Request) {
 	switch r.Method {
 	case http.MethodGet:
-		requestsLock.Lock()
-		defer requestsLock.Unlock()
+		dataLock.Lock()
+		defer dataLock.Unlock()
 		writeJSON(w, requests)
 	case http.MethodPost:
 		createRequest(w, r)
@@ -88,8 +84,8 @@ func createRequest(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	requestsLock.Lock()
-	defer requestsLock.Unlock()
+	dataLock.Lock()
+	defer dataLock.Unlock()
 
 	request := Request{
 		ID:        nextRequestID,
@@ -102,6 +98,7 @@ func createRequest(w http.ResponseWriter, r *http.Request) {
 	}
 	nextRequestID++
 	requests = append([]Request{request}, requests...)
+	persist()
 
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusCreated)
