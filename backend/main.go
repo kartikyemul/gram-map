@@ -1,9 +1,14 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
+	"errors"
 	"log"
 	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
 	"time"
 )
 
@@ -26,6 +31,15 @@ func enableCORS(next http.Handler) http.Handler {
 		}
 
 		next.ServeHTTP(w, r)
+	})
+}
+
+// logRequests prints the method, path and duration of every request.
+func logRequests(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		start := time.Now()
+		next.ServeHTTP(w, r)
+		log.Println(r.Method, r.URL.Path, time.Since(start).Round(time.Microsecond))
 	})
 }
 
@@ -68,7 +82,38 @@ func main() {
 	mux.HandleFunc("/api/requests", requestsHandler)
 	mux.HandleFunc("/api/requests/", requestDecisionHandler)
 
-	addr := ":8080"
-	log.Println("GramMap backend running on http://localhost" + addr + "/api/health")
-	log.Fatal(http.ListenAndServe(addr, enableCORS(mux)))
+	addr := os.Getenv("GRAMMAP_ADDR")
+	if addr == "" {
+		addr = ":8080"
+	}
+
+	server := &http.Server{
+		Addr:              addr,
+		Handler:           logRequests(enableCORS(mux)),
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       10 * time.Second,
+		WriteTimeout:      10 * time.Second,
+		IdleTimeout:       60 * time.Second,
+	}
+
+	stop, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer cancel()
+
+	go func() {
+		log.Println("GramMap backend running on http://localhost" + addr + "/api/health")
+		if err := server.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+			log.Fatal(err)
+		}
+	}()
+
+	<-stop.Done()
+	log.Println("shutting down")
+
+	shutdownCtx, shutdownCancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer shutdownCancel()
+	server.Shutdown(shutdownCtx)
+
+	dataLock.Lock()
+	persist()
+	dataLock.Unlock()
 }
