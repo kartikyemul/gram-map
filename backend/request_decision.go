@@ -44,6 +44,9 @@ func requestDecisionHandler(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 			requests[i].Status = input.Status
+			if input.Status == "Approved" {
+				verifyPendingPlot(requests[i].PlotID)
+			}
 			persist()
 			writeJSON(w, requests[i])
 			return
@@ -51,4 +54,14 @@ func requestDecisionHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	http.Error(w, "request not found", http.StatusNotFound)
+}
+
+// verifyPendingPlot marks a pending plot as verified once a request for it is approved.
+// The caller must hold dataLock.
+func verifyPendingPlot(id string) {
+	for i := range plots {
+		if plots[i].ID == id && plots[i].Status == "Pending" {
+			plots[i].Status = "Verified"
+		}
+	}
 }
