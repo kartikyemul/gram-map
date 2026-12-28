@@ -64,6 +64,7 @@ func main() {
 	mux.HandleFunc("/api/health", getOnly(healthHandler))
 	mux.HandleFunc("/api/villages", getOnly(villagesHandler))
 	mux.HandleFunc("/api/plots", plotsHandler)
+	mux.HandleFunc("/api/plots/", plotStatusHandler)
 	mux.HandleFunc("/api/requests", requestsHandler)
 	mux.HandleFunc("/api/requests/", requestDecisionHandler)
 
