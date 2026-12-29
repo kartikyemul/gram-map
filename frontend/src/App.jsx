@@ -10,6 +10,8 @@ import ReportsPage from "./pages/ReportsPage";
 import ProfilePage from "./pages/ProfilePage";
 import PlaceholderPage from "./pages/PlaceholderPage";
 import { getData, postData, patchData } from "./api";
+import { useStoredState } from "./hooks/useStoredState";
+import { profile as defaultProfile } from "./data/profile";
 import {
   villages as sampleVillages,
   plots as samplePlots,
@@ -19,6 +21,7 @@ import { useRoute, getTitle } from "./navigation";
 
 function App() {
   const route = useRoute();
+  const [profile, setProfile] = useStoredState("grammap-profile", defaultProfile);
   const [villages, setVillages] = useState(sampleVillages);
   const [plots, setPlots] = useState(samplePlots);
   const [requests, setRequests] = useState(sampleRequests);
@@ -48,6 +51,10 @@ function App() {
   async function decideRequest(id, status) {
     const updated = await patchData("/requests/" + id, { status });
     setRequests((current) => current.map((item) => (item.id === id ? updated : item)));
+    // approving a request can verify its plot, so reload the plots
+    getData("/plots")
+      .then(setPlots)
+      .catch(() => {});
   }
 
   const pendingCount = requests.filter((item) => item.status === "Pending").length;
@@ -76,7 +83,14 @@ function App() {
       return <ReportsPage villages={villages} plots={plots} requests={requests} />;
     }
     if (route === "profile") {
-      return <ProfilePage villages={villages} plots={plots} />;
+      return (
+        <ProfilePage
+          profile={profile}
+          villages={villages}
+          plots={plots}
+          onSaveProfile={setProfile}
+        />
+      );
     }
     return <PlaceholderPage title={getTitle(route)} />;
   }
@@ -85,7 +99,7 @@ function App() {
     <div className="app">
       <Sidebar route={route} pendingCount={pendingCount} />
       <div className="main">
-        <Header title={getTitle(route)} online={online} />
+        <Header title={getTitle(route)} online={online} profile={profile} />
         <div className="content">
           <ErrorBoundary key={route}>{renderPage()}</ErrorBoundary>
         </div>

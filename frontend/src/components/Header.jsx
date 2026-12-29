@@ -1,6 +1,4 @@
-import { profile } from "../data/profile";
-
-function Header({ title, online }) {
+function Header({ title, online, profile }) {
   return (
     <header className="header">
       <h1 className="page-title">{title}</h1>

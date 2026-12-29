@@ -1,8 +1,11 @@
+import { useState } from "react";
 import SummaryCard from "../components/SummaryCard";
-import { profile } from "../data/profile";
+import ProfileForm from "../components/ProfileForm";
 import "../styles/profile.css";
 
-function ProfilePage({ villages, plots }) {
+function ProfilePage({ profile, villages, plots, onSaveProfile }) {
+  const [editing, setEditing] = useState(false);
+
   const assigned = villages.filter((village) => profile.assignedVillages.includes(village.name));
   const registered = assigned.reduce((total, village) => total + village.plots, 0);
   const pending = plots.filter(
@@ -17,6 +20,11 @@ function ProfilePage({ villages, plots }) {
     ["Villages", profile.assignedVillages.join(", ")],
   ];
 
+  function handleSave(updated) {
+    onSaveProfile(updated);
+    setEditing(false);
+  }
+
   return (
     <>
       <div className="card profile-card">
@@ -25,6 +33,14 @@ function ProfilePage({ villages, plots }) {
           <h2 className="profile-heading">{profile.name}</h2>
           <p className="card-note">{profile.role}</p>
         </div>
+        {!editing && (
+          <button
+            className="button button-small button-ghost profile-edit"
+            onClick={() => setEditing(true)}
+          >
+            Edit profile
+          </button>
+        )}
       </div>
 
       <section className="summary-grid">
@@ -38,15 +54,19 @@ function ProfilePage({ villages, plots }) {
       </section>
 
       <div className="card">
-        <h2 className="card-title">Contact and Office</h2>
-        <dl className="details">
-          {rows.map(([label, value]) => (
-            <div key={label} className="detail-row">
-              <dt>{label}</dt>
-              <dd>{value}</dd>
-            </div>
-          ))}
-        </dl>
+        <h2 className="card-title">{editing ? "Edit Details" : "Contact and Office"}</h2>
+        {editing ? (
+          <ProfileForm profile={profile} onSave={handleSave} onCancel={() => setEditing(false)} />
+        ) : (
+          <dl className="details">
+            {rows.map(([label, value]) => (
+              <div key={label} className="detail-row">
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
       </div>
     </>
   );
