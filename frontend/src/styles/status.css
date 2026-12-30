@@ -19,3 +19,12 @@
   background: #f5ecd6;
   color: #7a5c14;
 }
+
+.status-loading {
+  background: #e9efec;
+  color: var(--muted);
+}
+
+.retry-button {
+  margin-bottom: 0;
+}

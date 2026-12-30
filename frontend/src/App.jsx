@@ -25,17 +25,22 @@ function App() {
   const [villages, setVillages] = useState(sampleVillages);
   const [plots, setPlots] = useState(samplePlots);
   const [requests, setRequests] = useState(sampleRequests);
-  const [online, setOnline] = useState(false);
+  const [status, setStatus] = useState("loading");
 
-  useEffect(() => {
+  function load() {
+    setStatus("loading");
     Promise.all([getData("/villages"), getData("/plots"), getData("/requests")])
       .then(([villageData, plotData, requestData]) => {
         setVillages(villageData);
         setPlots(plotData);
         setRequests(requestData);
-        setOnline(true);
+        setStatus("online");
       })
-      .catch(() => setOnline(false));
+      .catch(() => setStatus("offline"));
+  }
+
+  useEffect(() => {
+    load();
   }, []);
 
   async function addPlot(newPlot) {
@@ -99,7 +104,7 @@ function App() {
     <div className="app">
       <Sidebar route={route} pendingCount={pendingCount} />
       <div className="main">
-        <Header title={getTitle(route)} online={online} profile={profile} />
+        <Header title={getTitle(route)} status={status} profile={profile} onRetry={load} />
         <div className="content">
           <ErrorBoundary key={route}>{renderPage()}</ErrorBoundary>
         </div>
