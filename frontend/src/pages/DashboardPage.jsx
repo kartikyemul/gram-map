@@ -1,13 +1,17 @@
 import SummaryCard from "../components/SummaryCard";
 import VillageOverview from "../components/VillageOverview";
 import RecentActivity from "../components/RecentActivity";
-import { summaryCards, recentActivity } from "../data/sampleData";
+import { recentActivity } from "../data/sampleData";
 
 function DashboardPage({ villages, plots, requests }) {
   const pending = requests.filter((item) => item.status === "Pending").length;
-  const cards = summaryCards.map((card) =>
-    card.label === "Pending Requests" ? { ...card, value: pending } : card
-  );
+  const registered = villages.reduce((total, village) => total + village.plots, 0);
+
+  const cards = [
+    { id: 1, label: "Villages", value: villages.length, note: "In the system" },
+    { id: 2, label: "Land Plots", value: registered, note: "Registered across villages" },
+    { id: 3, label: "Pending Requests", value: pending, note: "Awaiting review" },
+  ];
 
   return (
     <>
