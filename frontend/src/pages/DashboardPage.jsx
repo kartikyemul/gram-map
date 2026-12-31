@@ -1,7 +1,7 @@
 import SummaryCard from "../components/SummaryCard";
 import VillageOverview from "../components/VillageOverview";
 import RecentActivity from "../components/RecentActivity";
-import { recentActivity } from "../data/sampleData";
+import { buildActivity } from "../utils/activity";
 
 function DashboardPage({ villages, plots, requests }) {
   const pending = requests.filter((item) => item.status === "Pending").length;
@@ -21,7 +21,7 @@ function DashboardPage({ villages, plots, requests }) {
         ))}
       </section>
       <VillageOverview villages={villages} plots={plots} />
-      <RecentActivity items={recentActivity} />
+      <RecentActivity items={buildActivity(requests)} />
     </>
   );
 }
