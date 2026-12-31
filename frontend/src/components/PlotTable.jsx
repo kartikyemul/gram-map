@@ -1,22 +1,69 @@
+import { useState } from "react";
+import "../styles/tables.css";
+
+const columns = [
+  ["id", "Plot"],
+  ["village", "Village"],
+  ["area", "Area"],
+  ["owner", "Owner"],
+  ["status", "Status"],
+];
+
 function PlotTable({ plots }) {
+  const [sort, setSort] = useState({ field: "", direction: "asc" });
+
   if (plots.length === 0) {
     return <p className="empty-note">No plots to show.</p>;
   }
+
+  function toggleSort(field) {
+    setSort((current) =>
+      current.field === field
+        ? { field, direction: current.direction === "asc" ? "desc" : "asc" }
+        : { field, direction: "asc" }
+    );
+  }
+
+  function arrow(field) {
+    if (sort.field !== field) {
+      return "";
+    }
+    return sort.direction === "asc" ? " \u25B2" : " \u25BC";
+  }
+
+  function ariaSort(field) {
+    if (sort.field !== field) {
+      return "none";
+    }
+    return sort.direction === "asc" ? "ascending" : "descending";
+  }
+
+  const rows = sort.field
+    ? [...plots].sort((a, b) => {
+        const result = String(a[sort.field]).localeCompare(String(b[sort.field]), undefined, {
+          numeric: true,
+        });
+        return sort.direction === "asc" ? result : -result;
+      })
+    : plots;
 
   return (
     <div className="table-wrap">
       <table className="plot-table">
         <thead>
           <tr>
-            <th>Plot</th>
-            <th>Village</th>
-            <th>Area</th>
-            <th>Owner</th>
-            <th>Status</th>
+            {columns.map(([field, label]) => (
+              <th key={field} aria-sort={ariaSort(field)}>
+                <button className="sort-button" onClick={() => toggleSort(field)}>
+                  {label}
+                  {arrow(field)}
+                </button>
+              </th>
+            ))}
           </tr>
         </thead>
         <tbody>
-          {plots.map((plot) => (
+          {rows.map((plot) => (
             <tr key={plot.id}>
               <td>{plot.id}</td>
               <td>{plot.village}</td>
