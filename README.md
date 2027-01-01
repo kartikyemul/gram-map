@@ -1,6 +1,6 @@
 # GramMap
 
-A GIS-inspired web dashboard for rural land governance. Stage 5 adds a working request workflow (submit, approve, reject) and a reports page with charts and CSV export.
+A GIS-inspired web dashboard for rural land governance. Stage 6 saves data to disk, links request approvals to plot status, and adds an editable profile, plot status actions, sorting, search and print support.
 
 ## Tech stack
 
@@ -44,18 +44,18 @@ Open http://localhost:5173
 
 If the backend is not running, the dashboard falls back to built-in sample data and shows a "Sample data" badge. Adding plots and deciding requests needs the backend.
 
-Data is stored in memory, so it resets when the backend restarts. A database comes in a later stage.
+Plots and requests are saved to `backend/data/grammap.json` after every change and restored on start. Delete that file to go back to the sample data. The server stops cleanly on Ctrl + C. Set `GRAMMAP_ADDR` (for example `:9000`) to change the port; the frontend expects `:8080`.
 
 ## Pages
 
 | Page | What it does |
 | --- | --- |
-| Dashboard | Summary cards (pending requests are live), map overview, latest plots, recent activity |
+| Dashboard | Live summary cards, map overview, latest plots, recent activity built from requests |
 | Villages | Map plus village list. Pick a village to see its details and plots |
-| Land Plots | Plot counts by status, search and filters, add-plot form |
-| Requests | Filter by status, approve or reject pending requests, submit a new request. The sidebar shows the pending count |
-| Reports | Bar charts for plots and requests, CSV export for plots and requests |
-| My Profile | Gram Sevak details and a summary of the assigned villages. Open it from the header |
+| Land Plots | Plot counts by status, search and filters, sortable table, change a plot status, add-plot form |
+| Requests | Filter by status, search, approve or reject pending requests (approval verifies a pending plot), submit a new request. The sidebar shows the pending count |
+| Reports | Bar charts for plots and requests, CSV export, print |
+| My Profile | Gram Sevak details and assigned-village summary. Name, phone, email and office can be edited and are kept in the browser. Open it from the header |
 
 Navigation uses the URL hash (for example `#/requests`), so the browser back button and refresh work. An unknown address opens the dashboard.
 
@@ -70,6 +70,7 @@ Navigation uses the URL hash (for example `#/requests`), so the browser back but
 | GET /api/requests | Request list, newest first |
 | POST /api/requests | Submit a request. JSON body: plotId, type, applicant. Starts as Pending |
 | PATCH /api/requests/{id} | Decide a request. JSON body: status (Approved or Rejected). A decided request returns 409 |
+| PATCH /api/plots/{id} | Change a plot status. JSON body: status (Verified, Pending or Disputed). Ids such as 112/A must be URL-encoded |
 
 ## Project structure
 
@@ -83,8 +84,9 @@ GramMap/
 │       │                 RecentActivity, VillageOverview, MapView, VillageList,
 │       │                 PlotFilters, PlotTable, AddPlotForm,
 │       │                 RequestTable, RequestForm, BarList
-│       ├── data/         sampleData.js (fallback data), profile.js
-│       ├── utils/        csv.js (CSV building and download)
+│       ├── data/         sampleData.js (fallback data), profile.js (defaults)
+│       ├── hooks/        useStoredState.js (localStorage)
+│       ├── utils/        csv.js, activity.js
 │       ├── styles/       one CSS file per area
 │       ├── navigation.js hash-based page routing
 │       ├── api.js        GET, POST and PATCH helpers
@@ -96,11 +98,13 @@ GramMap/
 │   ├── plots.go             GET and POST /api/plots
 │   ├── requests.go          GET and POST /api/requests
 │   ├── request_decision.go  PATCH /api/requests/{id}
-│   ├── plots_test.go, requests_test.go
+│   ├── plot_status.go       PATCH /api/plots/{id}
+│   ├── store.go             saving and loading the JSON data file
+│   ├── *_test.go            handler and storage tests
 │   └── go.mod
 └── README.md
 ```
 
 ## Planned next
 
-PostgreSQL + PostGIS for real data and plot boundaries.
+PostgreSQL + PostGIS for plot boundaries, user login, and deployment.
