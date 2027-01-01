@@ -6,8 +6,9 @@ import AddPlotForm from "../components/AddPlotForm";
 
 const statuses = ["Verified", "Pending", "Disputed"];
 
-function PlotsPage({ villages, plots, onAddPlot }) {
+function PlotsPage({ villages, plots, onAddPlot, onStatusChange }) {
   const [filters, setFilters] = useState({ search: "", village: "All", status: "All" });
+  const [message, setMessage] = useState("");
 
   const visiblePlots = plots.filter((plot) => {
     const text = (plot.id + " " + plot.owner).toLowerCase();
@@ -17,6 +18,15 @@ function PlotsPage({ villages, plots, onAddPlot }) {
       (filters.status === "All" || plot.status === filters.status)
     );
   });
+
+  async function handleStatusChange(id, status) {
+    try {
+      await onStatusChange(id, status);
+      setMessage("Plot " + id + " is now " + status + ".");
+    } catch (error) {
+      setMessage("Could not update the plot. Check that the backend is running.");
+    }
+  }
 
   return (
     <>
@@ -36,7 +46,8 @@ function PlotsPage({ villages, plots, onAddPlot }) {
         <p className="card-note">
           Showing {visiblePlots.length} of {plots.length} plots
         </p>
-        <PlotTable plots={visiblePlots} />
+        {message && <p className="card-note">{message}</p>}
+        <PlotTable plots={visiblePlots} onStatusChange={handleStatusChange} />
       </div>
       <div className="card">
         <h2 className="card-title">Add Plot</h2>

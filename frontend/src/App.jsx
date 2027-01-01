@@ -48,6 +48,11 @@ function App() {
     setPlots((current) => [created, ...current]);
   }
 
+  async function updatePlotStatus(id, status) {
+    const updated = await patchData("/plots/" + encodeURIComponent(id), { status });
+    setPlots((current) => current.map((item) => (item.id === id ? updated : item)));
+  }
+
   async function addRequest(newRequest) {
     const created = await postData("/requests", newRequest);
     setRequests((current) => [created, ...current]);
@@ -72,7 +77,7 @@ function App() {
       return <VillagesPage villages={villages} plots={plots} />;
     }
     if (route === "plots") {
-      return <PlotsPage villages={villages} plots={plots} onAddPlot={addPlot} />;
+      return <PlotsPage villages={villages} plots={plots} onAddPlot={addPlot} onStatusChange={updatePlotStatus} />;
     }
     if (route === "requests") {
       return (

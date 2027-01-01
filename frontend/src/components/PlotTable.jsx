@@ -9,7 +9,9 @@ const columns = [
   ["status", "Status"],
 ];
 
-function PlotTable({ plots }) {
+const statuses = ["Verified", "Pending", "Disputed"];
+
+function PlotTable({ plots, onStatusChange }) {
   const [sort, setSort] = useState({ field: "", direction: "asc" });
 
   if (plots.length === 0) {
@@ -70,7 +72,22 @@ function PlotTable({ plots }) {
               <td>{plot.area}</td>
               <td>{plot.owner}</td>
               <td>
-                <span className={"badge badge-" + plot.status.toLowerCase()}>{plot.status}</span>
+                {onStatusChange ? (
+                  <select
+                    className="input status-select"
+                    value={plot.status}
+                    aria-label={"Status of plot " + plot.id}
+                    onChange={(event) => onStatusChange(plot.id, event.target.value)}
+                  >
+                    {statuses.map((status) => (
+                      <option key={status} value={status}>
+                        {status}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <span className={"badge badge-" + plot.status.toLowerCase()}>{plot.status}</span>
+                )}
               </td>
             </tr>
           ))}
