@@ -48,6 +48,7 @@ function RequestsPage({ requests, plots, onAdd, onDecide }) {
             <button
               key={name}
               className={name === filter ? "tab tab-active" : "tab"}
+              aria-pressed={name === filter}
               onClick={() => setFilter(name)}
             >
               {name} ({countFor(name)})
@@ -58,6 +59,7 @@ function RequestsPage({ requests, plots, onAdd, onDecide }) {
           <input
             type="search"
             className="input"
+            aria-label="Search requests"
             placeholder="Search applicant, plot or type"
             value={search}
             onChange={(event) => setSearch(event.target.value)}

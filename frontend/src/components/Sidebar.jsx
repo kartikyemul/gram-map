@@ -7,12 +7,13 @@ function Sidebar({ route, pendingCount }) {
         <span className="brand-mark">G</span>
         <span className="brand-name">GramMap</span>
       </div>
-      <nav className="nav">
+      <nav className="nav" aria-label="Main">
         {navItems.map((item) => (
           <a
             key={item.route}
             href={"#/" + item.route}
             className={item.route === route ? "nav-link active" : "nav-link"}
+            aria-current={item.route === route ? "page" : undefined}
           >
             {item.label}
             {item.route === "requests" && pendingCount > 0 && (
