@@ -1,0 +1,20 @@
+@media print {
+  .sidebar,
+  .header,
+  .report-actions {
+    display: none;
+  }
+
+  .app {
+    display: block;
+  }
+
+  .content {
+    padding: 0;
+  }
+
+  .card {
+    break-inside: avoid;
+    border-color: #999;
+  }
+}

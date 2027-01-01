@@ -52,6 +52,9 @@ function ReportsPage({ villages, plots, requests }) {
           <button className="button" onClick={exportRequests}>
             Requests CSV
           </button>
+          <button className="button button-ghost" onClick={() => window.print()}>
+            Print
+          </button>
         </div>
       </div>
       <div className="report-grid">
