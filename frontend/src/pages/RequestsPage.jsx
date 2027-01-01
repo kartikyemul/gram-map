@@ -6,10 +6,19 @@ const filters = ["All", "Pending", "Approved", "Rejected"];
 
 function RequestsPage({ requests, plots, onAdd, onDecide }) {
   const [filter, setFilter] = useState("Pending");
+  const [search, setSearch] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
 
-  const visible = filter === "All" ? requests : requests.filter((item) => item.status === filter);
+  const term = search.trim().toLowerCase();
+  const visible = requests.filter(
+    (item) =>
+      (filter === "All" || item.status === filter) &&
+      (term === "" ||
+        (item.applicant + " " + item.plotId + " " + item.type + " " + item.village)
+          .toLowerCase()
+          .includes(term))
+  );
 
   function countFor(name) {
     return name === "All" ? requests.length : requests.filter((item) => item.status === name).length;
@@ -44,6 +53,15 @@ function RequestsPage({ requests, plots, onAdd, onDecide }) {
               {name} ({countFor(name)})
             </button>
           ))}
+        </div>
+        <div className="filters">
+          <input
+            type="search"
+            className="input"
+            placeholder="Search applicant, plot or type"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
         </div>
         {message && <p className="card-note">{message}</p>}
         <RequestTable requests={visible} busy={busy} onDecide={handleDecide} />
